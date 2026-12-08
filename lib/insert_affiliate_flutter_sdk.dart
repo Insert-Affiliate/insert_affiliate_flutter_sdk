@@ -1160,6 +1160,10 @@ class InsertAffiliateFlutterSDK extends ChangeNotifier {
       print('[Insert Affiliate] The short code $shortCode was not found for company $urlCompanyCode. Not storing it.');
       return;
     }
+    if (response.statusCode == 429) {
+      print('[Insert Affiliate] Rate limited. The short code $shortCode was not stored.');
+      return;
+    }
     if (response.statusCode != 200) {
       verboseLog('API Error (${response.statusCode}): ${response.body}');
       await storeUnverified('The server could not confirm the short code');

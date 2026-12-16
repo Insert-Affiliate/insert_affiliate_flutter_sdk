@@ -1,3 +1,6 @@
+## 1.13.0
+- Universal and app links now ask the backend to validate the short code (`getDeepLinkData`) before storing it, and store the server's code. A not-found, error or rate-limited (429) reply stores nothing. If the server can't be reached or can't confirm the code, the code from the link is stored. A link whose code is already stored is skipped without a lookup.
+
 ## 1.12.0
 - Refer a friend screen: `ReferralProgramConfig.showCode` (true from older servers) hides the short code box when false; Copy then copies the link. The code still shows when there is no web link to share.
 - Refer a friend screen: `MyAffiliateDetails.rewardDaysEarned` and `earnedDisplay` (`cash`, `days`) decide the stats: Referrals, then Earned only when `cash`, then a new "Days earned" stat only when `days`. Older servers show cash only.

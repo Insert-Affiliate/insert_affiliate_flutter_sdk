@@ -1,3 +1,6 @@
+## 1.14.0
+- New `insertLinksClipboardOnly` option (default `false`): on iOS, Insert Links installs are matched only by the ID on the clipboard. The SDK collects and sends no device details, and sends nothing when there is no ID.
+
 ## 1.13.0
 - Universal and app links now ask the backend to validate the short code (`getDeepLinkData`) before storing it, and store the server's code. A not-found, error or rate-limited (429) reply stores nothing. If the server can't be reached or can't confirm the code, the code from the link is stored. A link whose code is already stored is skipped without a lookup.
 

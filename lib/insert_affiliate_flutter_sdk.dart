@@ -50,6 +50,7 @@ class InsertAffiliateFlutterSDK extends ChangeNotifier {
 
   bool _insertLinksEnabled = false;
   bool _insertLinksClipboardEnabled = false;
+  bool _insertLinksClipboardOnly = false;
   int _attributionTimeout = 0;
   bool _preventAffiliateTransfer = false;
   InsertAffiliateIdentifierChangeCallback? _insertAffiliateIdentifierChangeCallback;
@@ -69,9 +70,11 @@ class InsertAffiliateFlutterSDK extends ChangeNotifier {
     bool insertLinksClipboardEnabled = false,
     int attributionTimeout = 0,
     bool preventAffiliateTransfer = false,
+    bool insertLinksClipboardOnly = false,
   }) : _verboseLogging = verboseLogging,
        _insertLinksEnabled = insertLinksEnabled,
-       _insertLinksClipboardEnabled = insertLinksClipboardEnabled,
+       _insertLinksClipboardEnabled = insertLinksClipboardEnabled || insertLinksClipboardOnly,
+       _insertLinksClipboardOnly = insertLinksClipboardOnly,
        _attributionTimeout = attributionTimeout,
        _preventAffiliateTransfer = preventAffiliateTransfer {
     _init();
@@ -107,8 +110,12 @@ class InsertAffiliateFlutterSDK extends ChangeNotifier {
         final systemInfoSent = prefs.getBool('system_info_sent') ?? false;
         if (!systemInfoSent) {
           try {
-            final enhancedSystemInfo = await getEnhancedSystemInfo();
-            await sendSystemInfoToBackend(enhancedSystemInfo);
+            if (_insertLinksClipboardOnly) {
+              await sendClipboardIdToBackend();
+            } else {
+              final enhancedSystemInfo = await getEnhancedSystemInfo();
+              await sendSystemInfoToBackend(enhancedSystemInfo);
+            }
           } catch (error) {
             verboseLog('Error sending system info for clipboard check: $error');
           }
@@ -1638,6 +1645,19 @@ class InsertAffiliateFlutterSDK extends ChangeNotifier {
   }
 
   // MARK: Backend API Integration
+  /// Sends the clipboard ID with no device details, and nothing at all when there isn't one.
+  Future<void> sendClipboardIdToBackend() async {
+    final clipboardId = await getClipboardUUID();
+    if (clipboardId == null) {
+      // Marked as done so the paste prompt doesn't come back on every launch
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setBool('system_info_sent', true);
+      verboseLog('Clipboard only: no click ID on the clipboard, nothing sent');
+      return;
+    }
+    await sendSystemInfoToBackend({'clipboardID': clipboardId});
+  }
+
   Future<void> sendSystemInfoToBackend(Map<String, dynamic> systemInfo) async {
     if (_verboseLogging) {
       print('[Insert Affiliate] Sending system info to backend...');
